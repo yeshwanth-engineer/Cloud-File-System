@@ -8,16 +8,15 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class FileService {
     private final FileMetadataRepository fileRepository;
     private final UserRepository userRepository;
-    private final S3StorageService storageService;
+    private final StorageService storageService;
 
     public FileService(FileMetadataRepository fileRepository, UserRepository userRepository,
-                       S3StorageService storageService) {
+                       StorageService storageService) {
         this.fileRepository = fileRepository;
         this.userRepository = userRepository;
         this.storageService = storageService;
@@ -55,11 +54,11 @@ public class FileService {
                 .orElseThrow(() -> new NoSuchElementException("File not found"));
     }
 
-    public byte[] download(String username, Long id) {
+    public byte[] download(String username, Long id) throws IOException {
         return storageService.download(getOwnedFile(username, id).getS3Key());
     }
 
-    public void delete(String username, Long id) {
+    public void delete(String username, Long id) throws IOException {
         FileMetadata file = getOwnedFile(username, id);
         storageService.delete(file.getS3Key());
         fileRepository.delete(file);
