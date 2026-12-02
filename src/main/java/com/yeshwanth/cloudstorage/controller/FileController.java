@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.io.IOException;
 
 @RestController
 @RequestMapping("/api/files")
@@ -38,7 +39,7 @@ public class FileController {
 
     @GetMapping("/{id}/download")
     public ResponseEntity<ByteArrayResource> download(
-            Authentication authentication, @PathVariable Long id) {
+            Authentication authentication, @PathVariable Long id) throws IOException {
         FileMetadata file = fileService.getOwnedFile(authentication.getName(), id);
         byte[] data = fileService.download(authentication.getName(), id);
 
@@ -51,7 +52,7 @@ public class FileController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(Authentication authentication, @PathVariable Long id) {
+    public ResponseEntity<Void> delete(Authentication authentication, @PathVariable Long id) throws IOException {
         fileService.delete(authentication.getName(), id);
         return ResponseEntity.noContent().build();
     }
